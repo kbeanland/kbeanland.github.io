@@ -686,10 +686,10 @@ St. Mary’s College of Maryland</p>
 <h2 id="professional-service">Professional service</h2>
 <div class="pair">
 <section id="votcam" class="item">
-<h3>VOTCAM</h3>
+<h3><a href="https://kbeanland.github.io/votcam/">VOTCAM</a></h3>
 <p><span class="date">Since 2008</span></p>
 <p>I co-organize the Virginia Operator Theory and Complex Analysis Meeting. Each year the conference brings analysts together at a college or university in Virginia.</p>
-<p><a href="https://votcam.wordpress.com/" class="external">Conference website</a> · <a href="https://kbeanland.academic.wlu.edu/votcam/" class="external">Past meetings</a></p>
+<p><a href="https://kbeanland.github.io/votcam/#abstracts">2026 schedule and abstracts</a> · <a href="https://kbeanland.github.io/votcam/#past-votcams">Past meetings</a></p>
 </section>
 <section id="conference-sessions" class="item">
 <h3>Conference sessions</h3>
@@ -751,56 +751,60 @@ St. Mary’s College of Maryland</p>
     }
   });
 
-  // The bibliography stays visible. Teaching and Collaborators have their own
-  // short lists of links, drawn from the same citations.
-  const coauthors = new Map();
-  const students = [];
-  for (const paper of document.querySelectorAll(".paper")) {
-    const link = paper.querySelector("a");
-    if (paper.classList.contains("student")) students.push(link);
-    for (const author of paper.querySelectorAll(".author")) {
-      const name = author.textContent;
-      if (!coauthors.has(name)) coauthors.set(name, []);
-      coauthors.get(name).push(link);
+  if (get("people")) buildBibliography();
+
+  function buildBibliography() {
+    // The bibliography stays visible. Teaching and Collaborators have their own
+    // short lists of links, drawn from the same citations.
+    const coauthors = new Map();
+    const students = [];
+    for (const paper of document.querySelectorAll(".paper")) {
+      const link = paper.querySelector("a");
+      if (paper.classList.contains("student")) students.push(link);
+      for (const author of paper.querySelectorAll(".author")) {
+        const name = author.textContent;
+        if (!coauthors.has(name)) coauthors.set(name, []);
+        coauthors.get(name).push(link);
+      }
     }
-  }
 
-  function relatedPapers(id, papers) {
-    const details = document.createElement("details");
-    details.id = id;
-    details.className = "related-papers";
-    const list = document.createElement("ul");
-    for (const paper of papers) {
-      const entry = document.createElement("li");
-      const link = document.createElement("a");
-      link.href = paper.href;
-      link.textContent = paper.textContent;
-      entry.append(link);
-      list.append(entry);
+    function relatedPapers(id, papers) {
+      const details = document.createElement("details");
+      details.id = id;
+      details.className = "related-papers";
+      const list = document.createElement("ul");
+      for (const paper of papers) {
+        const entry = document.createElement("li");
+        const link = document.createElement("a");
+        link.href = paper.href;
+        link.textContent = paper.textContent;
+        entry.append(link);
+        list.append(entry);
+      }
+      details.append(document.createElement("summary"), list);
+      return details;
     }
-    details.append(document.createElement("summary"), list);
-    return details;
-  }
 
-  const undergrad = get("student-link");
-  if (students.length) {
-    const group = relatedPapers("student-papers", students);
-    group.querySelector("summary").append(...undergrad.childNodes);
-    undergrad.closest("p").replaceWith(group);
-  }
+    const undergrad = get("student-link");
+    if (students.length) {
+      const group = relatedPapers("student-papers", students);
+      group.querySelector("summary").append(...undergrad.childNodes);
+      undergrad.closest("p").replaceWith(group);
+    }
 
-  const people = [...coauthors].sort(([a, n], [b, m]) =>
-    m.length - n.length || a.split(" ").pop().localeCompare(b.split(" ").pop(), "en"));
-  people.forEach(([name, papers], index) => {
-    const group = relatedPapers("collaborator-" + index, papers);
-    const summary = group.querySelector("summary");
-    const total = document.createElement("span");
-    total.textContent = papers.length;
-    summary.append(name, total);
-    summary.setAttribute("aria-label", name + ", " + papers.length + (papers.length === 1 ? " paper" : " papers"));
-    get("people").append(group);
-  });
-  get("collaborators").hidden = navigation.querySelector('[href="#collaborators"]').hidden = false;
+    const people = [...coauthors].sort(([a, n], [b, m]) =>
+      m.length - n.length || a.split(" ").pop().localeCompare(b.split(" ").pop(), "en"));
+    people.forEach(([name, papers], index) => {
+      const group = relatedPapers("collaborator-" + index, papers);
+      const summary = group.querySelector("summary");
+      const total = document.createElement("span");
+      total.textContent = papers.length;
+      summary.append(name, total);
+      summary.setAttribute("aria-label", name + ", " + papers.length + (papers.length === 1 ? " paper" : " papers"));
+      get("people").append(group);
+    });
+    get("collaborators").hidden = navigation.querySelector('[href="#collaborators"]').hidden = false;
+  }
 
   const links = Array.from(navigation.querySelectorAll("a"));
   const chapters = links.map(link => get(link.hash.slice(1)));
